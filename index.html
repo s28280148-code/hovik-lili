@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="hy">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Էտիկետ Սարքիչ</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jsbarcode/3.11.6/JsBarcode.all.min.js"></script>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root {
+    --bg: #0f0f1a; --card: #1a1a2e; --card2: #16213e;
+    --accent: #e94560; --text: #eaeaea; --muted: #888;
+    --green: #2ecc71; --border: #2a2a4a;
+  }
+  body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', system-ui, sans-serif; min-height: 100vh; padding-bottom: 40px; }
+
+  header { background: var(--card); padding: 16px 20px; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; display: flex; align-items: center; justify-content: space-between; }
+  header h1 { font-size: 18px; font-weight: 700; }
+  header h1 span { color: var(--accent); }
+
+  main { padding: 20px; max-width: 520px; margin: 0 auto; }
+
+  .card { background: var(--card); border-radius: 16px; padding: 20px; margin-bottom: 16px; border: 1px solid var(--border); }
+  .card-title { font-size: 12px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: 14px; display: flex; align-items: center; justify-content: space-between; }
+
+  .field { margin-bottom: 10px; }
+  .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+  .field input {
+    width: 100%; background: var(--card2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 10px 12px; color: var(--text); font-size: 15px;
+    outline: none; transition: border-color 0.2s;
+  }
+  .field input:focus { border-color: var(--accent); }
+  .field input::placeholder { color: #444; }
+  .row { display: flex; gap: 10px; }
+  .row .field { flex: 1; }
+
+  /* Product item in list */
+  .prod-item {
+    background: var(--card2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 14px;
+    margin-bottom: 10px;
+    position: relative;
+  }
+  .prod-item-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+  .prod-item-num { font-size: 12px; color: var(--accent); font-weight: 700; }
+  .prod-item-del { background: none; border: 1px solid var(--border); color: var(--muted); border-radius: 8px; padding: 4px 10px; font-size: 12px; cursor: pointer; transition: all 0.2s; }
+  .prod-item-del:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* Add button */
+  .btn-add {
+    width: 100%; padding: 12px; border-radius: 12px; border: 2px dashed var(--border);
+    background: transparent; color: var(--muted); font-size: 15px; cursor: pointer;
+    transition: all 0.2s; margin-bottom: 16px;
+  }
+  .btn-add:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* Previews grid */
+  #previews-wrap { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; padding: 8px 0; min-height: 60px; }
+
+  /* Classic label */
+  .label-wrap { display: inline-block; font-family: 'Segoe UI', sans-serif; }
+  .style-classic { background: #fff; color: #111; border: 2px solid #111; border-radius: 8px; padding: 12px 16px; width: 220px; text-align: center; }
+  .style-classic .lbl-name { font-size: 14px; font-weight: 700; margin-bottom: 4px; word-break: break-word; }
+  .style-classic .lbl-divider { border: none; border-top: 1px dashed #ccc; margin: 6px 0; }
+  .style-classic .lbl-price { font-size: 24px; font-weight: 900; color: #111; }
+  .style-classic .lbl-currency { font-size: 13px; }
+  .style-classic .lbl-code { font-size: 10px; color: #555; margin-top: 4px; letter-spacing: 1px; }
+  .lbl-barcode { margin: 6px auto 0; display: block; }
+
+  /* Buttons */
+  .btn { width: 100%; padding: 14px; border-radius: 12px; border: none; font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+  .btn-primary { background: var(--accent); color: white; }
+  .btn-primary:hover { background: #c73652; }
+  .btn-primary:active { transform: scale(0.98); }
+  .btn-primary:disabled { background: #444; color: #666; cursor: not-allowed; }
+  .btn-secondary { background: var(--card2); color: var(--text); border: 1px solid var(--border); margin-top: 8px; }
+
+  #toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px); background: var(--green); color: white; padding: 10px 22px; border-radius: 24px; font-size: 14px; font-weight: 600; transition: transform 0.3s; z-index: 999; white-space: nowrap; }
+  #toast.show { transform: translateX(-50%) translateY(0); }
+  #toast.error { background: var(--accent); }
+
+  .count-badge { background: var(--accent); color: white; border-radius: 20px; padding: 2px 8px; font-size: 11px; font-weight: 700; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Էտիկետ <span>Սարքիչ</span></h1>
+  <span class="count-badge" id="count-badge">0 ապրանք</span>
+</header>
+
+<main>
+
+  <!-- Products list -->
+  <div class="card">
+    <div class="card-title">
+      <span>Ապրանքներ</span>
+    </div>
+    <div id="products-list"></div>
+    <button class="btn-add" onclick="addProduct()">＋ Ավելացնել ապրանք</button>
+  </div>
+
+  <!-- Previews -->
+  <div class="card">
+    <div class="card-title"><span>Նախադիտում</span></div>
+    <div id="previews-wrap"><p style="color:var(--muted);font-size:13px;text-align:center;width:100%">Ավելացրե՛ք ապրանք վերևում</p></div>
+  </div>
+
+  <!-- Download -->
+  <div class="card">
+    <button class="btn btn-primary" id="dl-btn" onclick="downloadAll()" disabled>⬇ Քաշել բոլոր նկարները</button>
+    <button class="btn btn-secondary" onclick="clearAll()">Մաքրել բոլորը</button>
+  </div>
+
+</main>
+
+<div id="toast"></div>
+
+<script>
+let products = [];
+let idCounter = 0;
+
+function addProduct() {
+  const id = ++idCounter;
+  products.push({ id, name: '', price: '', currency: '֏', code: '' });
+  renderList();
+  renderPreviews();
+  // focus the new name input
+  setTimeout(() => {
+    const el = document.getElementById('name-' + id);
+    if (el) el.focus();
+  }, 50);
+}
+
+function removeProduct(id) {
+  products = products.filter(p => p.id !== id);
+  renderList();
+  renderPreviews();
+}
+
+function updateProduct(id, field, value) {
+  const p = products.find(p => p.id === id);
+  if (p) { p[field] = value; renderPreviews(); }
+}
+
+function renderList() {
+  const container = document.getElementById('products-list');
+  if (products.length === 0) {
+    container.innerHTML = '';
+    document.getElementById('count-badge').textContent = '0 ապրանք';
+    document.getElementById('dl-btn').disabled = true;
+    return;
+  }
+  document.getElementById('count-badge').textContent = products.length + ' ապրանք';
+  document.getElementById('dl-btn').disabled = false;
+
+  container.innerHTML = products.map((p, i) => `
+    <div class="prod-item" id="item-${p.id}">
+      <div class="prod-item-header">
+        <span class="prod-item-num">#${i + 1}</span>
+        <button class="prod-item-del" onclick="removeProduct(${p.id})">✕ Հեռացնել</button>
+      </div>
+      <div class="field">
+        <label>Ապրանքի անուն</label>
+        <input type="text" id="name-${p.id}" value="${esc(p.name)}" placeholder="Անուն..." oninput="updateProduct(${p.id},'name',this.value)" />
+      </div>
+      <div class="row">
+        <div class="field">
+          <label>Գին</label>
+          <input type="number" value="${esc(p.price)}" placeholder="0" inputmode="decimal" oninput="updateProduct(${p.id},'price',this.value)" />
+        </div>
+        <div class="field">
+          <label>Արժույթ</label>
+          <input type="text" value="${esc(p.currency)}" style="text-align:center;" oninput="updateProduct(${p.id},'currency',this.value)" />
+        </div>
+      </div>
+      <div class="field">
+        <label>Շտրիխ կոդ</label>
+        <input type="text" value="${esc(p.code)}" placeholder="1234567890" inputmode="numeric" oninput="updateProduct(${p.id},'code',this.value)" />
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderPreviews() {
+  const wrap = document.getElementById('previews-wrap');
+  if (products.length === 0) {
+    wrap.innerHTML = '<p style="color:var(--muted);font-size:13px;text-align:center;width:100%">Ավելացրե՛ք ապրանք վերևում</p>';
+    return;
+  }
+
+  wrap.innerHTML = products.map(p => {
+    const nameHtml = p.name
+      ? `<div class="lbl-name">${esc(p.name)}</div>`
+      : `<div class="lbl-name" style="color:#bbb">Անուն</div>`;
+    const priceHtml = p.price
+      ? `<div class="lbl-price">${esc(p.price)}<span class="lbl-currency"> ${esc(p.currency||'֏')}</span></div>`
+      : '';
+    const codeHtml = p.code ? `<div class="lbl-code">${esc(p.code)}</div>` : '';
+    const bcHtml = p.code ? `<svg id="bc-${p.id}" class="lbl-barcode"></svg>` : '';
+
+    return `
+      <div class="label-wrap style-classic" id="lbl-${p.id}">
+        ${nameHtml}
+        <hr class="lbl-divider">
+        ${priceHtml}
+        ${codeHtml}
+        ${bcHtml}
+      </div>`;
+  }).join('');
+
+  // Draw barcodes
+  products.forEach(p => {
+    if (p.code) {
+      try {
+        JsBarcode(`#bc-${p.id}`, p.code, {
+          format: 'CODE128', width: 1.4, height: 32,
+          displayValue: false, background: '#fff', lineColor: '#111', margin: 0,
+        });
+      } catch(e) {}
+    }
+  });
+}
+
+async function downloadAll() {
+  if (products.length === 0) return;
+  showToast('Պատրաստվում է...', false);
+  const labels = document.querySelectorAll('#previews-wrap .label-wrap');
+
+  for (let i = 0; i < labels.length; i++) {
+    try {
+      const canvas = await html2canvas(labels[i], { scale: 3, useCORS: true, backgroundColor: null, logging: false });
+      const link = document.createElement('a');
+      const p = products[i];
+      link.download = (p.name || ('label_' + (i+1))) + '.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+      await new Promise(r => setTimeout(r, 300));
+    } catch(e) {}
+  }
+  showToast('✓ Բոլորը քաշված են!', false);
+}
+
+function clearAll() {
+  products = [];
+  idCounter = 0;
+  renderList();
+  renderPreviews();
+}
+
+function esc(str) {
+  return String(str || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+let toastTimer;
+function showToast(msg, isError) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'show' + (isError ? ' error' : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.className = '', 2800);
+}
+
+// Start with one product
+addProduct();
+</script>
+</body>
+</html>
